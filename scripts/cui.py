@@ -22,7 +22,7 @@ from find_upwell import find_upwell
 def main(year: int):
 
     # Open first dataset up to the 45-day realtime (found at https://www.ndbc.noaa.gov/station_history.php?station=nwpo3)
-    ds1 = pd.read_csv(os.path.expanduser(f'~/data/marqjace/CUI/cui/{year}/nwpo3_{year}.txt'), sep='\s+', header=1)
+    ds1 = pd.read_csv(os.path.expanduser(f'../{year}/nwpo3_{year}.txt'), sep='\s+', header=1)
     print(f'\nOpening historical dataset...')
 
     ds1.columns = ds1.columns.str.strip() # Strip whitespace from column names
@@ -31,10 +31,10 @@ def main(year: int):
     ds1.replace(['MM', 99.0], np.nan, inplace=True) # Replace "MM" values with NaNs
 
     # Open second dataset with 45-day realtime values (found at https://www.ndbc.noaa.gov/station_realtime.php?station=nwpo3)
-    realtime_filepath = os.path.expanduser(f'~/data/marqjace/CUI/cui/{year}/realtime.txt')
+    realtime_filepath = os.path.expanduser(f'../{year}/realtime.txt')
 
     if os.path.exists(realtime_filepath):
-        ds2 = pd.read_csv(os.path.expanduser(f'~/data/marqjace/CUI/cui/{year}/realtime.txt'), sep='\s+', header=1)
+        ds2 = pd.read_csv(os.path.expanduser(f'../{year}/realtime.txt'), sep='\s+', header=1)
         print(f'Opening realtime dataset...')
 
         ds2.columns = ds2.columns.str.strip() # Strip whitespace from column names
@@ -73,7 +73,7 @@ def main(year: int):
         print(f"No realtime dataset found.")
 
     # Export dataset to text file (keep header row and index column)
-    path = os.path.expanduser(f'~/data/marqjace/CUI/cui/{year}/{year}_tmp.txt')
+    path = os.path.expanduser(f'../{year}/{year}_tmp.txt')
 
     with open(path, 'w') as f:
         ds_string = ds.to_string()
@@ -116,7 +116,7 @@ def main(year: int):
     ds['negative_stress'] = ds['stress'].apply(lambda x: x if x < 0 else 0)
 
     # Specify path for export. Creates new file with combined dataset.
-    path = os.path.expanduser(f'~/data/marqjace/CUI/cui/{year}/{year}_with_stress.txt')
+    path = os.path.expanduser(f'../{year}/{year}_with_stress.txt')
     with open(path, 'w') as f:
         ds_string = ds.to_string()
         f.write(ds_string)
@@ -147,7 +147,7 @@ def main(year: int):
         cumsum_by_date[current_date] = cumsum_value
 
     # Save the cumulative sum values for each date to a text file
-    output_path = os.path.expanduser(f'~/data/marqjace/CUI/cui/{year}/{year}.txt')
+    output_path = os.path.expanduser(f'../{year}/{year}.txt')
 
     with open(output_path, 'w') as file:
         file.write(f"# Spring Transition Day: {start} ({start_yearday})\n# Fall Transition Day: {end} ({end_yearday})\n#\n# Column 1: Yearday {year} (UTC)\n# Column 2: Northward Wind Stress (N/m^2)\n# Column 3: Cumulative-from-spring-transition Northward Windstress\n#               [ending at fall transition]      (Newtons/m2*days)\n")
@@ -235,7 +235,7 @@ def main(year: int):
     sec2.set_xticklabels(['0', '60', '120', '180', '240', '300', '360'])
     sec2.tick_params(width=1, top=False, right=False, bottom=True, direction='in', which='both')
 
-    base_dir = os.path.expanduser("~/data/marqjace/CUI/cui/")
+    base_dir = os.path.expanduser("../")
     figures_dir = os.path.join(base_dir, f"figures")
 
     # Create folder if it doesn't exist
@@ -251,11 +251,15 @@ def main(year: int):
     ax['lower'].text((upwelling_period.index.max() + timedelta(days=5)), cumulative_sum.min(), str(round(cumulative_sum.min(),3)) + ' ' + r'N/m$^2$Days')
     
     # Add footer text
-    if year == 2025:
-        plt.figtext(0.5, 0.4, f"               !! PRELIMINARY !!\nfinal upwelling date needs verified", fontsize=15, color='r')
+    # if year == 2025:
+    #     plt.figtext(0.5, 0.4, f"               !! PRELIMINARY !!\nfinal upwelling date needs verified", fontsize=15, color='r')
+    # plt.figtext(0.07, 0.05, f"created: {timestamp}", fontsize=12, color='k')
+
+    if year == 2026:
+        plt.figtext(0.5, 0.4, f"               !! PRELIMINARY !!\nbeginning upwelling date needs verified", fontsize=15, color='r')
     plt.figtext(0.07, 0.05, f"created: {timestamp}", fontsize=12, color='k')
 
-    plt.show()
+    # plt.show()
     filepath = os.path.join(figures_dir, filename)
     fig.savefig(filepath, dpi=300, bbox_inches="tight")
     plt.close()

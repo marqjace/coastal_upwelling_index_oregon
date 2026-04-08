@@ -45,42 +45,48 @@ def find_upwell(df, min_duration='7D', upwell_threshold=-0.075, max_threshold=-0
     # Extract start dates of valid groups
     start_dates = pd.DatetimeIndex([group['last_zero'].iloc[0] for group in valid_groups])
 
+    # Set first_start_date with a default fallback to the beginning of the dataset
     if not start_dates.empty:  # Ensure there is at least one start date
         first_start_date = start_dates[0]  # Get the first start date
 
-    # Create a mask to filter the dataset
-    mask = df.index >= first_start_date
+        # Create a mask to filter the dataset
+        mask = df.index >= first_start_date
 
-    # Apply the mask to the dataset
-    upwelling_period = df[mask].copy()  # Ensure it's a copy to avoid SettingWithCopyWarning
+        # Apply the mask to the dataset
+        upwelling_period = df[mask].copy()  # Ensure it's a copy to avoid SettingWithCopyWarning
 
-    # Find where stress is positive
-    positive_stress = upwelling_period['stress'] > 0
+        # Find where stress is positive
+        positive_stress = upwelling_period['stress'] > 0
 
-    # Group consecutive positive periods
-    upwelling_period.loc[:, 'positive_group'] = (positive_stress != positive_stress.shift()).cumsum()  # Group consecutive True values
-    positive_groups = upwelling_period.loc[positive_stress].groupby('positive_group')
+        # Group consecutive positive periods
+        upwelling_period.loc[:, 'positive_group'] = (positive_stress != positive_stress.shift()).cumsum()  # Group consecutive True values
+        positive_groups = upwelling_period.loc[positive_stress].groupby('positive_group')
 
-    valid_groups2 = []
-    for group_id, group in positive_groups:
-        duration = group.index[-1] - group.index[0]
-        max_stress = group['stress'].max()
-        if duration >= min_duration and max_stress >= downwell_threshold:
-            valid_groups2.append(group)
+        valid_groups2 = []
+        for group_id, group in positive_groups:
+            duration = group.index[-1] - group.index[0]
+            max_stress = group['stress'].max()
+            if duration >= min_duration and max_stress >= downwell_threshold:
+                valid_groups2.append(group)
 
-    # Extract end dates of valid groups
-    end_dates = pd.DatetimeIndex([group['last_zero'].iloc[0] for group in valid_groups2])
+        # Extract end dates of valid groups
+        end_dates = pd.DatetimeIndex([group['last_zero'].iloc[0] for group in valid_groups2])
 
-    if not end_dates.empty:
-        first_end_date = end_dates[0]
-        mask = upwelling_period.index <= first_end_date
-        upwelling_period = upwelling_period[mask]
-        print(f"The upwelling period starts on {first_start_date} and ends on {first_end_date}")
+        if not end_dates.empty:
+            first_end_date = end_dates[0]
+            mask = upwelling_period.index <= first_end_date
+            upwelling_period = upwelling_period[mask]
+            print(f"The upwelling period starts on {first_start_date} and ends on {first_end_date}")
+        else:
+            first_end_date = df.index[-1]  # fallback: most recent timestamp
+            mask = upwelling_period.index <= first_end_date
+            upwelling_period = upwelling_period[mask]
+            print(f"The upwelling period starts on {first_start_date}, "
+                  f"but no valid end date was found, using {first_end_date} instead.")
     else:
-        first_end_date = df.index[-1]  # fallback: most recent timestamp
-        mask = upwelling_period.index <= first_end_date
-        upwelling_period = upwelling_period[mask]
-        print(f"The upwelling period starts on {first_start_date}, "
-              f"but no valid end date was found, using {first_end_date} instead.")
+        first_start_date = df.index[0]  # Fallback: use the first date in the dataset
+        first_end_date = df.index[-1]  # Set end date to the last date in the data
+        upwelling_period = df.copy()
+        print(f"No upwelling period detected. Using the entire dataset from {first_start_date} to {first_end_date}")
 
     return upwelling_period
