@@ -108,6 +108,7 @@ def main(year: int):
 
     ds['stress'] = vcomp_Nm2 # Add wind stress to dataset
     ds = ds.resample('D').mean(numeric_only=True) # Resample to daily mean values
+    ds['stress'] = ds['stress'].interpolate(limit=3, limit_area='inside') # Fill short data gaps (<=3 days) so the cumulative sum is not broken
     ds['stress'] = np.round(ds['stress'], 3) # Round to 3 decimal places
     stress = ds['stress'] # Create new variable for stress
 
@@ -133,7 +134,7 @@ def main(year: int):
     upwell_stress = upwelling_period['stress'].values
 
     # Calculate the cumulative wind stress for the upwelling season
-    cumulative_sum = np.cumsum(upwell_stress)
+    cumulative_sum = np.nancumsum(upwell_stress) # nancumsum so any remaining gap doesn't blank the rest of the curve
     print(f"\nCalculating cumulative wind stress...")
 
     # Initialize a dictionary to store cumulative sum for each date
@@ -256,7 +257,7 @@ def main(year: int):
     # plt.figtext(0.07, 0.05, f"created: {timestamp}", fontsize=12, color='k')
 
     if year == 2026:
-        plt.figtext(0.5, 0.4, f"               !! PRELIMINARY !!\nbeginning upwelling date needs verified", fontsize=15, color='r')
+        plt.figtext(0.5, 0.4, f"               !! PRELIMINARY !!\n      upwelling season still ongoing", fontsize=15, color='r')
     plt.figtext(0.07, 0.05, f"created: {timestamp}", fontsize=12, color='k')
 
     # plt.show()

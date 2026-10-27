@@ -4,6 +4,10 @@
 
 import pandas as pd
 
+# Optional manual override for upwelling start date.
+# Set to None to use automatic detection, or set a date string like '2026-03-25'.
+MANUAL_START_DATE = '2026-03-25'
+
 def find_upwell(df, min_duration='7D', upwell_threshold=-0.075, max_threshold=-0.1, downwell_threshold=0.025):
     """
     Find upwelling and downwelling events in a dataset based on slope, duration, and stress threshold.
@@ -18,6 +22,14 @@ def find_upwell(df, min_duration='7D', upwell_threshold=-0.075, max_threshold=-0
     """
     if not isinstance(df.index, pd.DatetimeIndex):
         df.index = pd.to_datetime(df.index)
+
+    manual_start = pd.to_datetime(MANUAL_START_DATE) if MANUAL_START_DATE is not None else None
+    if manual_start is not None:
+        if manual_start < df.index.min() or manual_start > df.index.max():
+            raise ValueError(
+                f"MANUAL_START_DATE {manual_start.date()} is outside dataset range "
+                f"{df.index.min().date()} to {df.index.max().date()}"
+            )
 
     # Find where stress is zero or crosses zero
     zero_crossings = df['stress'] == 0
@@ -45,8 +57,46 @@ def find_upwell(df, min_duration='7D', upwell_threshold=-0.075, max_threshold=-0
     # Extract start dates of valid groups
     start_dates = pd.DatetimeIndex([group['last_zero'].iloc[0] for group in valid_groups])
 
-    # Set first_start_date with a default fallback to the beginning of the dataset
-    if not start_dates.empty:  # Ensure there is at least one start date
+    # Set first_start_date with optional manual override and a default fallback.
+    if manual_start is not None:
+        first_start_date = manual_start
+
+        # Create a mask to filter the dataset
+        mask = df.index >= first_start_date
+
+        # Apply the mask to the dataset
+        upwelling_period = df[mask].copy()  # Ensure it's a copy to avoid SettingWithCopyWarning
+        print(f"Using MANUAL_START_DATE: {first_start_date}")
+
+        # Find where stress is positive
+        positive_stress = upwelling_period['stress'] > 0
+
+        # Group consecutive positive periods
+        upwelling_period.loc[:, 'positive_group'] = (positive_stress != positive_stress.shift()).cumsum()  # Group consecutive True values
+        positive_groups = upwelling_period.loc[positive_stress].groupby('positive_group')
+
+        valid_groups2 = []
+        for group_id, group in positive_groups:
+            duration = group.index[-1] - group.index[0]
+            max_stress = group['stress'].max()
+            if duration >= min_duration and max_stress >= downwell_threshold:
+                valid_groups2.append(group)
+
+        # Extract end dates of valid groups
+        end_dates = pd.DatetimeIndex([group['last_zero'].iloc[0] for group in valid_groups2])
+
+        if not end_dates.empty:
+            first_end_date = end_dates[0]
+            mask = upwelling_period.index <= first_end_date
+            upwelling_period = upwelling_period[mask]
+            print(f"The upwelling period starts on {first_start_date} and ends on {first_end_date}")
+        else:
+            first_end_date = df.index[-1]  # fallback: most recent timestamp
+            mask = upwelling_period.index <= first_end_date
+            upwelling_period = upwelling_period[mask]
+            print(f"The upwelling period starts on {first_start_date}, "
+                  f"but no valid end date was found, using {first_end_date} instead.")
+    elif not start_dates.empty:  # Ensure there is at least one start date
         first_start_date = start_dates[0]  # Get the first start date
 
         # Create a mask to filter the dataset
