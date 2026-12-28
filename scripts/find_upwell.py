@@ -6,7 +6,8 @@ import pandas as pd
 
 # Optional manual override for upwelling start date.
 # Set to None to use automatic detection, or set a date string like '2026-03-25'.
-MANUAL_START_DATE = '2026-03-25'
+# MANUAL_START_DATE = '2026-03-25'
+MANUAL_START_DATE = None
 
 def find_upwell(df, min_duration='7D', upwell_threshold=-0.075, max_threshold=-0.1, downwell_threshold=0.025):
     """

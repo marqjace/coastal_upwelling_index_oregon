@@ -54,7 +54,7 @@ def main(year: int):
         ds.sort_values(by=['time'], inplace=True) # Sort by time
         ds.reset_index(drop=True, inplace=True) # Reset index
         ds.set_index(['time'], inplace=True) # Set time as index
-        if year in [2022, 2023, 2024]:
+        if year in [2022, 2023, 2024, 2025]:
             ds.drop(['year', 'month', 'day', 'hour', 'minute', 'sec', 'sec.1', 'hPa', 'degC.1', 'degC.2', 'ft', 'degT.1', 'm', 'm/s.1'], axis=1, inplace=True) # Drop unnecessary columns
         else:
             ds.drop(['year', 'month', 'day', 'hour', 'minute', 'sec', 'sec.1', 'hPa', 'degC.1', 'degC.2', 'ft', 'degT.1', 'm', 'm/s.1', 'nmi', 'deg'], axis=1, inplace=True) # Drop unnecessary columns
@@ -66,7 +66,7 @@ def main(year: int):
         ds.sort_values(by=['time'], inplace=True) # Sort by time
         ds.reset_index(drop=True, inplace=True) # Reset index
         ds.set_index(['time'], inplace=True) # Set time as index
-        if year in [2022, 2023, 2024]:
+        if year in [2022, 2023, 2024, 2025]:
             ds.drop(['year', 'month', 'day', 'hour', 'minute', 'sec', 'sec.1', 'hPa', 'degC.1', 'degC.2', 'ft', 'degT.1', 'm', 'm/s.1'], axis=1, inplace=True) # Drop unnecessary columns
         else:
             ds.drop(['year', 'month', 'day', 'hour', 'minute', 'sec', 'sec.1', 'hPa', 'degC.1', 'degC.2', 'ft', 'degT.1', 'm', 'm/s.1', 'nmi', 'deg'], axis=1, inplace=True) # Drop unnecessary columns
@@ -100,19 +100,30 @@ def main(year: int):
     vcomp = pd.DataFrame(vcomp, columns=['vcomp'], index=ds.index)
     ds['ucomp'] = ucomp # Add ucomp to dataset
     ds['vcomp'] = vcomp # Add vcomp to dataset
+    ucomp_new = ds['ucomp'] # Create new variable for ucomp
     vcomp_new = ds['vcomp'] # Create new variable for vcomp
     
     # Apply the windstress function to convert m/s to N/m^2
+    ucomp_Nm2 = wind_stress.stress(ucomp_new, drag='largepond', z=10, Ta=temp)
     vcomp_Nm2 = wind_stress.stress(vcomp_new, drag='largepond', z=10, Ta=temp)
     print(f"\nCalculating wind stress...")
 
+    ds['stress_u'] = ucomp_Nm2 # Add wind stress to dataset
     ds['stress'] = vcomp_Nm2 # Add wind stress to dataset
-    ds = ds.resample('D').mean(numeric_only=True) # Resample to daily mean values
+    ds = ds.resample('h').mean(numeric_only=True) # Resample to hourly mean values
+
+    ds['stress_u'] = ds['stress_u'].interpolate(limit=3, limit_area='inside') # Fill short data gaps (<=3 days) so the cumulative sum is not broken
     ds['stress'] = ds['stress'].interpolate(limit=3, limit_area='inside') # Fill short data gaps (<=3 days) so the cumulative sum is not broken
+
+    ds['stress_u'] = np.round(ds['stress_u'], 3) # Round to 3 decimal places
     ds['stress'] = np.round(ds['stress'], 3) # Round to 3 decimal places
+
+    stress_u = ds['stress_u'] # Create new variable for stress_u
     stress = ds['stress'] # Create new variable for stress
 
     # Create new columns for positive and negative wind stress
+    ds['positive_stress_u'] = ds['stress_u'].apply(lambda x: x if x > 0 else 0)
+    ds['negative_stress_u'] = ds['stress_u'].apply(lambda x: x if x < 0 else 0)
     ds['positive_stress'] = ds['stress'].apply(lambda x: x if x > 0 else 0)
     ds['negative_stress'] = ds['stress'].apply(lambda x: x if x < 0 else 0)
 
