@@ -32,12 +32,17 @@ def cdn(sp, z, Ta, drag='largepond'):
     return cd, u10
 
 def stress(sp, Ta, z=10., drag='largepond', rho_air=1.22):
-    """Computes the neutral wind stress."""
+    """Computes the neutral wind stress.
+
+    Note: the Large & Pond drag coefficient does not depend on air temperature,
+    so `Ta` is accepted for API compatibility with python-airsea but has no
+    effect for drag='largepond'. Air density is the constant `rho_air`.
+    """
     z, sp = np.asarray(z), np.asarray(sp)
     Ta, rho_air = np.asarray(Ta), np.asarray(rho_air)
 
     if drag == 'largepond':
-        cd, sp = cdn(sp, z, 'largepond')
+        cd, sp = cdn(sp, z, Ta, drag=drag)
     else:
         raise ValueError('Unknown method')
 

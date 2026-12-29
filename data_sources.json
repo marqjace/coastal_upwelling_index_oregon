@@ -1,0 +1,16 @@
+{
+  "oregon": {
+    "title": "Newport, Oregon (NWPO3)",
+    "station_name": "NWPO3",
+    "station_page": "https://www.ndbc.noaa.gov/station_history.php?station=nwpo3",
+    "historical_page": "https://www.ndbc.noaa.gov/station_history.php?station=nwpo3",
+    "recent_page": "https://www.ndbc.noaa.gov/data/realtime2/NWPO3.txt"
+  },
+  "washington": {
+    "title": "Destruction Island, Washington (DESW1)",
+    "station_name": "DESW1",
+    "station_page": "https://www.ndbc.noaa.gov/station_history.php?station=desw1",
+    "historical_page": "https://www.ndbc.noaa.gov/station_history.php?station=desw1",
+    "recent_page": "https://www.ndbc.noaa.gov/data/realtime2/DESW1.txt"
+  }
+}
