@@ -1,0 +1,32 @@
+{
+  "oregon": {
+    "coastal_orientation": 0,
+    "min_duration": 7,
+    "upwell_threshold": -0.075,
+    "max_threshold": -0.1,
+    "downwell_threshold": 0.025,
+    "min_net_drop": 0.5,
+    "min_season_days": 30,
+    "refine_days": 14,
+    "ambiguity_ratio": 0.5,
+    "typical_start_doy": [82, 163],
+    "min_coverage": 0.85,
+    "manual_start_dates": {
+      "1989": "1989-04-06"
+    }
+  },
+  "washington": {
+    "coastal_orientation": 30,
+    "min_duration": 5,
+    "upwell_threshold": -0.05,
+    "max_threshold": -0.075,
+    "downwell_threshold": 0.05,
+    "min_net_drop": 0.3,
+    "min_season_days": 30,
+    "refine_days": 0,
+    "ambiguity_ratio": 0.5,
+    "typical_start_doy": [84, 167],
+    "min_coverage": 0.85,
+    "stress_cap": 0.085
+  }
+}

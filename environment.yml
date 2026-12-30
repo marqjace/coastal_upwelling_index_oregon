@@ -1,0 +1,22 @@
+# Conda environment for the Cumulative Upwelling Index (CUI) scripts.
+#
+#   conda env create -f environment.yml
+#   conda activate cui
+#   cd scripts && python cui.py oregon 2025
+#
+# Update an existing environment after this file changes:
+#   conda env update -f environment.yml --prune
+#
+# Minimum versions are the ones the pipeline was last run and checked with (2026-12).
+# Keep this file in step with the scripts' imports.
+name: cui
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10          # scripts use "str | None" type syntax; tested on 3.13
+  - numpy>=2.0            # array maths (cui.py, find_upwell.py, wind_stress.py, climatology.py)
+  - pandas>=2.2           # data tables, resampling, CSV I/O
+  - matplotlib>=3.9       # figures (cui.py create_plots)
+  - metpy>=1.6            # wind direction/speed -> u, v components (also installs pint)
+  - requests>=2.31        # NDBC downloads (data_download.py only)
+  - beautifulsoup4>=4.12  # NDBC directory listings (data_download.py only)
