@@ -284,14 +284,9 @@ def convert_data_to_csv(location: str, year: int) -> pd.DataFrame:
                 ds1 = pd.concat([ds1, dstemp], ignore_index=True)
 
     # Now standardize timestamp fields and sort
+    # (No inplace=True anywhere: it is deprecated from pandas 3.1, PDEP-8)
     ds1['time'] = pd.to_datetime(ds1[['year', 'month', 'day', 'hour', 'minute']])
-    ds1.sort_values(by=['time'], ascending=True, inplace=True)
-
-    frames = [ds1]
-    ds = pd.concat(frames)
-    ds.sort_values(by=['time'], inplace=True)
-    ds.reset_index(drop=True, inplace=True)
-    ds.set_index(['time'], inplace=True)
+    ds = ds1.sort_values(by=['time']).reset_index(drop=True).set_index('time')
 
     # Drop columns depending on year (preserve behavior)
     common_drop = ['year', 'month', 'day', 'hour', 'minute', 'sec', 'sec.1', 'BAR', 'hPa', 'degC.1', 'degC.2', 'ft', 'degT.1', 'm', 'm/s.1']
@@ -299,7 +294,7 @@ def convert_data_to_csv(location: str, year: int) -> pd.DataFrame:
     to_drop = common_drop + extra_drop
     cols_to_drop = [c for c in to_drop if c in ds.columns]
     if cols_to_drop:
-        ds.drop(cols_to_drop, axis=1, inplace=True)
+        ds = ds.drop(columns=cols_to_drop)
 
     # Calculate wind components and convert to stress
     print(f"   Calculating wind components and converting to stress...")

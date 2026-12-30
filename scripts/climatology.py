@@ -196,8 +196,8 @@ def build_climatology(location: str, start_year: int | None = None, end_year: in
         rows.append({'year': y, 'coverage': round(float(s.notna().mean()), 3),
                      'spring_transition': ss['spring_transition'].date() if ss['spring_transition'] is not None else None,
                      'fall_transition': ss['fall_transition'].date() if ss['fall_transition'] is not None else None,
-                     'spring_yearday': ss['spring_transition'].dayofyear if ss['spring_transition'] is not None else None,
-                     'fall_yearday': ss['fall_transition'].dayofyear if ss['fall_transition'] is not None else None,
+                     'spring_yearday': ss['spring_transition'].day_of_year if ss['spring_transition'] is not None else None,
+                     'fall_yearday': ss['fall_transition'].day_of_year if ss['fall_transition'] is not None else None,
                      'length_days': ss['length_days'],
                      'cui': round(ss['cui'], 4) if ss['cui'] is not None else None,
                      'flags': ';'.join(ss['flags'])})

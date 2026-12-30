@@ -136,12 +136,18 @@ Separate step, run occasionally (e.g. once a year after NDBC publishes the new h
 
 ## Website directory (`scripts/make_web_index.py`)
 
-Offline. Modelled on NANOOS's `uav_list.json`/`glider_info.json`. Writes `web/cui_list.json`
-(`live`/`staging` lists; one entry per location with `location_directory_template` and
-`location_info_file` under `--base-url`, default placeholder `https://data.nanoos.org/wd/cui`) and
-`web/<loc>/cui_info.json` (station, `coastal_orientation_deg` read from the hourly files, climatology
-summary (numbers only), and one entry per year that has a figure: figure, CUI CSV, txt file, transitions,
-CUI, `manual_start`, `preliminary`, flags). Each `web/<loc>/` is **rebuilt from scratch** and holds only
+Offline. Modelled on NANOOS's `uav_list.json`/`glider_info.json`. **Never hand-edit files in `web/`**:
+every run rewrites `cui_list.json` and deletes/rebuilds `web/<loc>/`. Put structural changes in the
+script (the user's hand edits of 2026-12-29 were lost once this way and then moved into the script).
+- `web/cui_list.json`: `live`/`staging` lists. Every location is in `staging`; a location is in `live` only
+  if it is passed with `--live <loc>` (default: live is empty). Entry keys: `location_id`, `label`,
+  `product_type` (`"cui"`), `station`, `active`, `data_source`, `location_directory_template`,
+  `location_info_file` (under `--base-url`, default placeholder `https://data.nanoos.org/wd/cui`).
+- `web/<loc>/cui_info.json`, keys in this order: `location` {`location_id`, `label`}, `active`, `updated`,
+  `figure_url_template` and `data_url_template` (absolute URLs with a `{year}` placeholder), `station`,
+  `station_page`, `first_year`, `last_year`, `climatology` (summary numbers), then `years`: one entry per year
+  that has a figure (files are found via the URL templates), with `year`, `has_season`, transitions, CUI, `manual_start`, `preliminary` and flags.
+Each `web/<loc>/` is **rebuilt from scratch** and holds only
 `figures/<loc>_cui_<YYYY>.png`, `data/<stn>_<YYYY>_cui.csv` and `data/<YYYY>.txt` (user's choice,
 2026-12-29). The txt follows the NANOOS format (https://www.nanoos.org/products/cui_oregon/data/2025.txt):
 optional `# PRELIMINARY DATA`, then `# Spring/Fall Transition Day: YYYY-MM-DD 00:00:00 (DOY)`, where the

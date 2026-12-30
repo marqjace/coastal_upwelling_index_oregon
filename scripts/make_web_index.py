@@ -20,7 +20,9 @@
 # Usage (from scripts/), offline:
 #   python make_web_index.py                                   # writes ../web/
 #   python make_web_index.py --base-url https://data.nanoos.org/wd/cui --output ../web
-#   python make_web_index.py --staging-only washington         # list a location in staging only
+#   python make_web_index.py --live oregon                      # also list a location under "live"
+#
+# Locations are listed under "staging" only, unless named with --live.
 #
 # Only files that exist are listed; run it after processing/plotting new years.
 
@@ -100,9 +102,6 @@ def _season_entry(year: int, loc: str, stn: str, data_basedir: str, figdir: str,
         texts[f"data/{year}.txt"] = make_cui_txt(csv_path, year, season, preliminary, rotated)
     entry = {
         "year": year,
-        "figure": files[0][1],
-        "cui_file": f"data/{os.path.basename(csv_path)}" if os.path.exists(csv_path) else None,
-        "txt_file": f"data/{year}.txt" if texts else None,
         "has_season": season.get('spring_transition') is not None,
         # spring = first day of the season; fall = first day AFTER the season (see METHOD.md).
         # The txt file's "Fall Transition Day" is the last day of the season instead.
@@ -174,21 +173,26 @@ def build_location(loc: str, base_url: str, current_year: int):
     location_dir = f"{base_url.rstrip('/')}/{{location_id}}"
     list_entry = {
         "location_id": loc,
-        "Title": sources.get('title', loc.capitalize()),
-        "platform_type": "cui",
+        "label": sources.get('title', loc.capitalize()),
+        "product_type": "cui",
         "station": sources['station_name'],
         "active": True,
         "data_source": DATA_SOURCE,
         "location_directory_template": location_dir,
         "location_info_file": f"{location_dir}/cui_info.json",
     }
+    loc_url = f"{base_url.rstrip('/')}/{loc}"
     info = {
-        "location_id": loc,
-        "Title": list_entry["Title"],
+        "location": {
+            "location_id": loc,
+            "label": list_entry["label"],
+        },
+        "active": True,
+        "updated": datetime.now().strftime('%Y-%m-%dT%H:%M:%S'),
+        "figure_url_template": f"{loc_url}/figures/{loc}_cui_{{year}}.png",
+        "data_url_template": f"{loc_url}/data/{{year}}.txt",
         "station": sources['station_name'],
         "station_page": sources.get('station_page'),
-        "coastal_orientation_deg": orientation,
-        "updated": datetime.now().strftime('%Y-%m-%dT%H:%M:%S'),
         "first_year": years[0]['year'] if years else None,
         "last_year": years[-1]['year'] if years else None,
         "climatology": climatology,
@@ -197,17 +201,16 @@ def build_location(loc: str, base_url: str, current_year: int):
     return list_entry, info, files, texts
 
 
-def main(base_url: str, output: str, staging_only: list[str], live_only: list[str]):
+def main(base_url: str, output: str, live_locations: list[str]):
     current_year = datetime.now().year
     locations = list(cui.load_datasources().keys())
     live, staging = [], []
     os.makedirs(output, exist_ok=True)
     for loc in locations:
         entry, info, files, texts = build_location(loc, base_url, current_year)
-        if loc not in staging_only:
+        staging.append(entry)
+        if loc in live_locations:
             live.append(entry)
-        if loc not in live_only:
-            staging.append(entry)
         # Rebuild the location folder from scratch so it holds only the files listed in cui_info.json
         loc_dir = os.path.join(output, loc)
         if os.path.isdir(loc_dir):
@@ -239,9 +242,7 @@ if __name__ == "__main__":
                         help=f"Web location that will hold the output folder (default: {DEFAULT_BASE_URL})")
     parser.add_argument("--output", default=os.path.join(here, '..', 'web'),
                         help="Folder to write the JSON and copied files to (default: ../web)")
-    parser.add_argument("--staging-only", nargs='*', default=[], metavar="LOCATION",
-                        help="Locations to list under 'staging' but not 'live'")
-    parser.add_argument("--live-only", nargs='*', default=[], metavar="LOCATION",
-                        help="Locations to list under 'live' but not 'staging'")
+    parser.add_argument("--live", nargs='*', default=[], metavar="LOCATION",
+                        help="Locations to list under 'live' as well as 'staging' (default: none, staging only)")
     args = parser.parse_args()
-    main(args.base_url, os.path.abspath(args.output), args.staging_only, args.live_only)
+    main(args.base_url, os.path.abspath(args.output), args.live)

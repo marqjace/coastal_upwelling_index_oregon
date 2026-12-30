@@ -136,6 +136,59 @@ Once these files exist, run `cui.py` with `--climatology` to add the climatology
 thin dashed line with a gray ±1 standard deviation band, on both the daily stress panel and the
 cumulative panel.
 
+## Rebuilding everything on a new server
+
+These commands rebuild all data, figures and website files for Oregon from scratch (Linux, conda).
+For Washington, run the same steps with `washington`, starting the year loops at 1984.
+
+```bash
+# 1. Get the code and the environment
+git clone <your-repo-url> cui && cd cui
+git checkout nanoos_edits
+conda env create -f environment.yml
+conda activate cui
+
+# 2. Point pathdirs.json at this server (it holds absolute paths)
+D=$(pwd)
+cat > pathdirs.json <<EOF
+{"basedir": "$D/",
+ "oregon_data": "$D/data/oregon_data",
+ "washington_data": "$D/data/washington_data",
+ "figdir": "$D/figures"}
+EOF
+
+cd scripts
+Y=$(date +%Y)
+
+# 3. Download all NDBC data for the station (one call fetches every year)
+python cui.py oregon $Y --process download
+
+# 4. Recompute wind stress and the upwelling season for every year (offline)
+for y in $(seq 1985 $Y); do python cui.py oregon $y --process process; done
+
+# 5. Build the climatology (complete years only)
+python climatology.py oregon
+
+# 6. Make the figures, with the climatology
+for y in $(seq 1985 $Y); do python cui.py oregon $y --process plot --climatology; done
+
+# 7. Build the website folder (cui_list.json, cui_info.json, figures, CSVs, txt files)
+python make_web_index.py --base-url https://data.nanoos.org/wd/cui --output ../web
+```
+
+Notes:
+
+- The detection settings, including manual start dates such as Oregon 1989, come from the committed
+  `data_specs.json`, so the server reproduces the same results.
+- Step 5 must run before step 6, so that the figures can include the climatology.
+- Step 7 builds `web/` for every location that has figures.
+- Afterwards, a routine update of the current year needs only two commands:
+
+  ```bash
+  python cui.py oregon $Y --climatology          # download, process and plot
+  python make_web_index.py --base-url https://data.nanoos.org/wd/cui --output ../web
+  ```
+
 ## Configuration
 
 - `data_sources.json`: station ID and NDBC URLs for each location.

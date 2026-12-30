@@ -241,7 +241,7 @@ def find_upwell(df, min_duration='7D', upwell_threshold=-0.075, max_threshold=-0
         flags.append('GAPS_NEAR_END')
     if coverage < min_coverage:
         flags.append('LOW_COVERAGE')
-    if typical_start_doy is not None and not (typical_start_doy[0] <= spring.dayofyear <= typical_start_doy[1]):
+    if typical_start_doy is not None and not (typical_start_doy[0] <= spring.day_of_year <= typical_start_doy[1]):
         flags.append('UNUSUAL_START')
 
     # Season rows: spring transition through the day before the fall transition
