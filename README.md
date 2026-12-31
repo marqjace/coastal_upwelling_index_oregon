@@ -8,9 +8,12 @@ from NOAA National Data Buoy Center (NDBC) wind observations.
 | `oregon`     | [NWPO3](https://www.ndbc.noaa.gov/station_history.php?station=nwpo3) – Newport, OR |
 | `washington` | [DESW1](https://www.ndbc.noaa.gov/station_history.php?station=desw1) – Destruction Island, WA |
 
-Hourly winds are converted to north–south (alongshore) wind stress, averaged to daily values, and
-summed over the detected upwelling season. Negative stress (southward wind) is upwelling-favorable,
-so the CUI is reported as a negative number in N/m²·days.
+Hourly winds are rotated to the local coastline, converted to alongshore wind stress, averaged to
+daily values, and summed over the detected upwelling season. Negative stress (equatorward wind) is
+upwelling-favorable, so the CUI is reported as a negative number in N/m²·days.
+
+The original code was written by Jace Marquardt (Oregon State University). The method was revised by
+Seth Travis (University of Washington Applied Physics Laboratory, UW-APL).
 
 ## Requirements
 
@@ -242,5 +245,5 @@ they remain in the git history. `cui.py` replaces that workflow.
 
 ## Credits
 
-Original script by Jace Marquardt (Oregon State University); season-detection method revised by Seth Travis (University of Washington). Wind stress functions adapted from
+Original script by Jace Marquardt (Oregon State University); season-detection method revised by Seth Travis (University of Washington Applied Physics Laboratory). Wind stress functions adapted from
 Filipe Fernandes ([@ocefpaf](https://github.com/ocefpaf)).

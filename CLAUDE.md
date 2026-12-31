@@ -99,9 +99,12 @@ There is no test suite.
    `figures/<loc>/<loc>_cui_<YYYY>.png`. Current-year plots get a red "PRELIMINARY" label. The
    cumulative line is broken across in-season data gaps of more than 7 missing days (`max_gap_days`
    in `create_plots`); shorter gaps are bridged. The cumulative panel's y-limits are **fixed on
-   purpose** (−4…0, or −5…0 when the CUI is below −4) so figures can be compared year to year and
+   purpose** (−5…0 for every figure, user's choice 2026-12-30) so figures can be compared year to year and
    between locations. Don't make them follow the data. Positive excursions (for example early in
-   Washington seasons) are therefore cut off at 0.
+   Washington seasons) are therefore cut off at 0. The final-CUI label normally sits above-right of the
+   last point (arrow down-left). If its measured extent would cross the right edge (late-ending seasons,
+   e.g. Oregon 1987, 1999, 2002, 2018, 2026, Washington 2022), it moves below-left (arrow up-right), or
+   above-left if below would fall under −5 (Oregon 2006).
 
 Sign convention: **negative stress = southward wind = upwelling-favorable**. CUI values are negative.
 

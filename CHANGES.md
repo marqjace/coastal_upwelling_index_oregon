@@ -174,7 +174,7 @@ Figures can show it as a dashed line with a gray ±1 standard deviation band (`-
 | | Original | Current |
 |---|---|---|
 | Number shown | **Minimum** of the cumulative curve | Value **at the end** of the season. The two differ when the curve rises before the season ends; for Oregon 2025 the original showed −4.681 at its minimum, but the season ended at −4.32 |
-| Lower-panel y-axis | Fixed −4…0 (−5…0 below −4.4) | Fixed −4…0 (−5…0 below −4) |
+| Lower-panel y-axis | Fixed −4…0 (−5…0 below −4.4) | Fixed −5…0 for every figure |
 | "PRELIMINARY" label | Hard-coded to 2026 | Current year, automatically |
 | File name | `figures/cui_<year>_<timestamp>.png` (new file each run) | `figures/<loc>/<loc>_cui_<year>.png` (replaced each run) |
 | Additions | — | Climatology overlay (optional), gaps in the cumulative line, manual-start label, "No upwelling period detected" when there is no season |

@@ -656,11 +656,9 @@ def create_plots(location: str, year: int, show_climatology: bool = False):
     ax1.xaxis.tick_top()
     ax1.tick_params(width=1, top=True, right=True, bottom=False, direction='in', which='both')
 
-    # Fixed y-limits so figures can be compared from year to year (and between locations)
-    if not has_upwelling or cumulative_sum.min() >= -4.0:
-        y_lo, y_hi = -4, 0
-    else:
-        y_lo, y_hi = -5, 0
+    # Fixed y-limits (-5 to 0 for every figure) so figures can be compared from year to year and
+    # between locations
+    y_lo, y_hi = -5, 0
     yticks = list(range(0, y_lo - 1, -1))
     ax1.set_yticks(yticks)
     ax1.set_yticklabels(yticks, fontsize=ticklab_size)
@@ -677,15 +675,26 @@ def create_plots(location: str, year: int, show_climatology: bool = False):
     if has_upwelling:
         ax1.axvspan(start, end, color='k', alpha=0.05) # Hatch the upwelling period
 
-        # Add text indicating the maximum amount of cumulative upwelling
-        ax1.text((upwelling_period.index.max() + timedelta(days=7.5)),
-                 cumulative_sum[npts-1]+label_offset, str(round(cumulative_sum[npts-1], 3)) + ' ' + r'N/m$^2$Days',
-                 fontsize=ticklab_size-1, fontweight='bold', verticalalignment='center',
-                 horizontalalignment='left', color='k')
-        arrow = matplotlib.patches.FancyArrowPatch(((upwelling_period.index.max() + timedelta(days=7.5)),
-                                                     cumulative_sum[npts-1]+0.30),
-                                                     (upwelling_period.index.max(), cumulative_sum[npts-1]),
-                                                     mutation_scale=10, color='black')
+        # Label the final CUI value. Normally the text sits above and to the right of the last point,
+        # with the arrow pointing down-left to it. If the season ends so late that the text would run
+        # past the right edge of the axes, it goes to the LEFT instead: below-left (arrow pointing
+        # up-right), or above-left if below would fall off the bottom of the axis.
+        x_end, y_end = upwelling_period.index.max(), cumulative_sum[npts-1]
+        label = str(round(y_end, 3)) + ' ' + r'N/m$^2$Days'
+        text_kw = dict(fontsize=ticklab_size-1, fontweight='bold', verticalalignment='center', color='k')
+        txt = ax1.text(x_end + timedelta(days=7.5), y_end + label_offset, label,
+                       horizontalalignment='left', **text_kw)
+        renderer = fig.canvas.get_renderer()
+        if txt.get_window_extent(renderer).x1 > ax1.get_window_extent(renderer).x1:
+            txt.remove()
+            dy = -1 if y_end - label_offset - 0.15 > y_lo else 1   # below-left unless off the bottom
+            x_txt, y_txt = x_end - timedelta(days=7.5), y_end + dy * label_offset
+            ax1.text(x_txt, y_txt, label, horizontalalignment='right', **text_kw)
+            arrow_tail = (x_txt, y_end + dy * 0.30)
+        else:
+            arrow_tail = (x_end + timedelta(days=7.5), y_end + 0.30)
+        arrow = matplotlib.patches.FancyArrowPatch(arrow_tail, (x_end, y_end),
+                                                   mutation_scale=10, color='black')
         ax1.add_patch(arrow)
 
         if season_info.get('manual_start'):
@@ -694,7 +703,7 @@ def create_plots(location: str, year: int, show_climatology: bool = False):
                      f"Start set manually ({start:%d %b})", fontsize=ticklab_size - 2,
                      fontstyle='italic', color='k', horizontalalignment='left', verticalalignment='top')
     else:
-        ax1.text(datetime(year, 7, 2), -2, 'No upwelling period detected',
+        ax1.text(datetime(year, 7, 2), -2.5, 'No upwelling period detected',
                  fontsize=axlabel_size, fontweight='bold', color='k',
                  horizontalalignment='center', verticalalignment='center')
 
