@@ -33,14 +33,21 @@ pip install numpy pandas matplotlib metpy requests beautifulsoup4
 
 ## Setup
 
-Edit `pathdirs.json` so the paths point to this repository on your machine:
+`pathdirs.json` holds the folder paths for your machine. It isn't tracked in git, so create it from
+the template and fill in absolute paths:
+
+```bash
+cp pathdirs.template.json pathdirs.json
+```
 
 ```json
-{"basedir": "/path/to/cui/",
- "oregon_data": "/path/to/cui/data/oregon_data",
- "washington_data": "/path/to/cui/data/washington_data",
- "figdir": "/path/to/cui/figures"}
+{"basedir": "/path/to/coastal_upwelling_index_oregon/",
+ "oregon_data": "/path/to/coastal_upwelling_index_oregon/data/oregon_data",
+ "washington_data": "/path/to/coastal_upwelling_index_oregon/data/washington_data",
+ "figdir": "/path/to/coastal_upwelling_index_oregon/figures"}
 ```
+
+The scripts stop with a message if the file is missing or any path is left empty.
 
 ## Usage
 
@@ -146,12 +153,12 @@ For Washington, run the same steps with `washington`, starting the year loops at
 
 ```bash
 # 1. Get the code and the environment
-git clone <your-repo-url> cui && cd cui
+git clone https://github.com/marqjace/coastal_upwelling_index_oregon.git && cd coastal_upwelling_index_oregon
 git checkout nanoos_edits
 conda env create -f environment.yml
 conda activate cui
 
-# 2. Point pathdirs.json at this server (it holds absolute paths)
+# 2. Create pathdirs.json for this server (not tracked in git; see pathdirs.template.json)
 D=$(pwd)
 cat > pathdirs.json <<EOF
 {"basedir": "$D/",

@@ -25,13 +25,24 @@ from find_upwell import find_upwell
 import data_download
 
 def load_pathdirs(pathdirs_file: str = os.path.join(os.path.dirname(__file__), '..', 'pathdirs.json')) -> dict:
-    """Load directory paths from a JSON file."""
-    pathdirs_file = os.path.expanduser(pathdirs_file)
+    """Load directory paths from pathdirs.json (machine-specific, not tracked in git).
+
+    Create it by copying pathdirs.template.json and filling in absolute paths.
+    """
+    pathdirs_file = os.path.abspath(os.path.expanduser(pathdirs_file))
+    template = os.path.join(os.path.dirname(pathdirs_file), 'pathdirs.template.json')
+    if not os.path.exists(pathdirs_file):
+        raise RuntimeError(f"'{pathdirs_file}' not found. Copy '{template}' to pathdirs.json and fill in "
+                           f"the absolute paths for this machine (see README, Setup).")
     try:
         with open(pathdirs_file, 'r') as fh:
             pathdirs = json.load(fh)
     except Exception as exc:
         raise RuntimeError(f"Failed to read pathdirs file '{pathdirs_file}': {exc}")
+    empty = [k for k, v in pathdirs.items() if not str(v).strip()]
+    if empty:
+        raise RuntimeError(f"'{pathdirs_file}' has empty paths for: {', '.join(empty)}. Fill in the absolute "
+                           f"paths for this machine (see README, Setup).")
     return pathdirs
 
 def load_datasources(sources_file: str = os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__),'..')), 'data_sources.json')) -> dict:

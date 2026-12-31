@@ -162,8 +162,10 @@ or plotting new years.
 
 ## Configuration (repo root)
 
-- `pathdirs.json` – absolute paths for `basedir`, `<loc>_data`, `figdir`. **Machine-specific**
-  (currently hard-coded to `C:/Users/APLUser/...`); update when moving machines.
+- `pathdirs.json` – absolute paths for `basedir`, `<loc>_data`, `figdir`. **Machine-specific and
+  git-ignored** (untracked since 2026-12-30); the repo ships `pathdirs.template.json` with empty values.
+  `cui.load_pathdirs` raises a clear error if the file is missing or any value is empty. Never commit
+  the real file. When adding a location, add its key to the template too.
 - `data_sources.json` – per-location station name and NDBC URLs. Adding a location requires an entry
   here, in `pathdirs.json`, in `data_specs.json`, and in the hard-coded `['oregon', 'washington']`
   checks / argparse `choices` in `cui.py`.
